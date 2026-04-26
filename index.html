@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你叫什么名字 - 汉语学习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff6b35;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .svg-scene {
+            width: 100%;
+            max-width: 800px;
+            height: 300px;
+            margin: 0 auto 30px;
+            background-color: #fff8f0;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .section {
+            background-color: #fff8f0;
+            border: 2px solid #ff6b35;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .section:hover::before {
+            left: 100%;
+        }
+        
+        .section:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+        
+        .section h2 {
+            color: #ff6b35;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        
+        .section p {
+            margin-bottom: 25px;
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .section .btn {
+            display: inline-block;
+            background-color: #ff6b35;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .section .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+        
+        .section .btn:hover::before {
+            width: 100%;
+        }
+        
+        .section .btn:hover {
+            background-color: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+        }
+        
+        .section.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .section.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .section.disabled .btn {
+            background-color: #ccc;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        .section.disabled .btn:hover {
+            background-color: #ccc;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .section.disabled {
+            pointer-events: none;
+        }
+        
+        .section.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 28px;
+            color: #4caf50;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .decoration {
+            position: absolute;
+        }
+        
+        .flower-decoration {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .flower-left {
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .flower-right {
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        /* 音乐控制图标 */
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: #ff6b35;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(255, 107, 53, 0.4);
+        }
+        
+        .music-control .play-icon {
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 10px 0 10px 18px;
+            border-color: transparent transparent transparent #fff;
+            margin-left: 4px;
+        }
+        
+        .music-control .pause-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .music-control .pause-icon span {
+            width: 6px;
+            height: 18px;
+            background-color: #fff;
+            border-radius: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .svg-scene {
+                height: 200px;
+            }
+            
+            .music-control {
+                bottom: 20px;
+                right: 20px;
+                width: 40px;
+                height: 40px;
+            }
+            
+            .music-control .play-icon {
+                border-width: 8px 0 8px 14px;
+                margin-left: 3px;
+            }
+            
+            .flower-decoration svg {
+                width: 60px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorations">
+        <!-- 装饰元素将通过JavaScript动态添加 -->
+        <!-- 鲜花装饰 - 左侧 -->
+        <div class="flower-decoration flower-left">
+            <svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- 花茎 -->
+                <path d="M30 100 Q25 70 30 50" stroke="#4CAF50" stroke-width="4" fill="none"/>
+                <!-- 叶子 -->
+                <ellipse cx="20" cy="70" rx="12" ry="6" fill="#4CAF50" transform="rotate(-30 20 70)"/>
+                <ellipse cx="40" cy="80" rx="12" ry="6" fill="#4CAF50" transform="rotate(30 40 80)"/>
+                <!-- 花朵 -->
+                <ellipse cx="30" cy="30" rx="10" ry="15" fill="#ff6b35"/>
+                <ellipse cx="15" cy="40" rx="10" ry="12" fill="#ff8c69"/>
+                <ellipse cx="45" cy="40" rx="10" ry="12" fill="#ff8c69"/>
+                <ellipse cx="20" cy="20" rx="8" ry="10" fill="#ffb366"/>
+                <ellipse cx="40" cy="20" rx="8" ry="10" fill="#ffb366"/>
+                <!-- 花心 -->
+                <circle cx="30" cy="35" r="8" fill="#FFD700"/>
+            </svg>
+        </div>
+        
+        <!-- 鲜花装饰 - 右侧 -->
+        <div class="flower-decoration flower-right">
+            <svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- 花茎 -->
+                <path d="M30 100 Q35 70 30 50" stroke="#4CAF50" stroke-width="4" fill="none"/>
+                <!-- 叶子 -->
+                <ellipse cx="40" cy="70" rx="12" ry="6" fill="#4CAF50" transform="rotate(30 40 70)"/>
+                <ellipse cx="20" cy="80" rx="12" ry="6" fill="#4CAF50" transform="rotate(-30 20 80)"/>
+                <!-- 花朵 -->
+                <ellipse cx="30" cy="30" rx="10" ry="15" fill="#ff8c69"/>
+                <ellipse cx="15" cy="40" rx="10" ry="12" fill="#ff6b35"/>
+                <ellipse cx="45" cy="40" rx="10" ry="12" fill="#ff6b35"/>
+                <ellipse cx="20" cy="20" rx="8" ry="10" fill="#ffb366"/>
+                <ellipse cx="40" cy="20" rx="8" ry="10" fill="#ffb366"/>
+                <!-- 花心 -->
+                <circle cx="30" cy="35" r="8" fill="#FFD700"/>
+            </svg>
+        </div>
+    </div>
+    
+    <!-- 音乐控制图标 -->
+    <div class="music-control" id="musicControl" onclick="toggleMusic()">
+        <div class="play-icon" id="musicIcon"></div>
+    </div>
+    
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" loop>
+        <source src="music/music.mp3" type="audio/mpeg">
+    </audio>
+    
+    <div class="container">
+        <header>
+            <h1>你叫什么名字</h1>
+        </header>
+        
+        <div class="svg-scene">
+            <!-- 手绘SVG场景：外国人和中国人互相自我介绍 -->
+            <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- 背景 -->
+                <rect width="800" height="300" fill="#fff8f0"/>
+                
+                <!-- 装饰性云朵 -->
+                <ellipse cx="100" cy="50" rx="40" ry="20" fill="#fff" opacity="0.8"/>
+                <ellipse cx="130" cy="45" rx="30" ry="18" fill="#fff" opacity="0.8"/>
+                <ellipse cx="700" cy="60" rx="35" ry="18" fill="#fff" opacity="0.8"/>
+                <ellipse cx="670" cy="55" rx="25" ry="15" fill="#fff" opacity="0.8"/>
+                
+                <!-- 小草和花朵装饰 -->
+                <path d="M50 280 Q55 260 60 280" stroke="#4CAF50" stroke-width="3" fill="none"/>
+                <circle cx="60" cy="255" r="8" fill="#ff6b35"/>
+                <path d="M750 280 Q755 265 760 280" stroke="#4CAF50" stroke-width="3" fill="none"/>
+                <circle cx="760" cy="260" r="8" fill="#ff8c69"/>
+                
+                <!-- 中国人 -->
+                <g transform="translate(180, 160)">
+                    <!-- 头发 -->
+                    <ellipse cx="0" cy="-65" rx="32" ry="20" fill="#333"/>
+                    <!-- 头部 -->
+                    <ellipse cx="0" cy="-40" rx="28" ry="30" fill="#ffd7b5"/>
+                    <!-- 眼睛 -->
+                    <ellipse cx="-10" cy="-45" rx="5" ry="6" fill="#333"/>
+                    <ellipse cx="10" cy="-45" rx="5" ry="6" fill="#333"/>
+                    <circle cx="-8" cy="-47" r="2" fill="#fff"/>
+                    <circle cx="12" cy="-47" r="2" fill="#fff"/>
+                    <!-- 眉毛 -->
+                    <path d="M-15 -55 Q-10 -58 -5 -55" stroke="#333" stroke-width="2" fill="none"/>
+                    <path d="M5 -55 Q10 -58 15 -55" stroke="#333" stroke-width="2" fill="none"/>
+                    <!-- 鼻子 -->
+                    <ellipse cx="0" cy="-35" rx="3" ry="4" fill="#f0c0a0"/>
+                    <!-- 嘴巴 -->
+                    <path d="M-8 -22 Q0 -15 8 -22" stroke="#e55a2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- 脸红 -->
+                    <ellipse cx="-18" cy="-30" rx="6" ry="4" fill="#ffb6c1" opacity="0.6"/>
+                    <ellipse cx="18" cy="-30" rx="6" ry="4" fill="#ffb6c1" opacity="0.6"/>
+                    <!-- 身体 -->
+                    <ellipse cx="0" cy="20" rx="35" ry="40" fill="#ff6b35"/>
+                    <!-- 衣领 -->
+                    <path d="M-15 0 L0 15 L15 0" stroke="#fff" stroke-width="3" fill="none"/>
+                    <!-- 手臂 -->
+                    <ellipse cx="-40" cy="15" rx="10" ry="25" fill="#ffd7b5"/>
+                    <ellipse cx="40" cy="15" rx="10" ry="25" fill="#ffd7b5"/>
+                    <!-- 手 -->
+                    <circle cx="-40" cy="40" r="8" fill="#ffd7b5"/>
+                    <circle cx="40" cy="40" r="8" fill="#ffd7b5"/>
+                    <!-- 腿部 -->
+                    <ellipse cx="-12" cy="70" rx="12" ry="20" fill="#333"/>
+                    <ellipse cx="12" cy="70" rx="12" ry="20" fill="#333"/>
+                    <!-- 鞋子 -->
+                    <ellipse cx="-12" cy="90" rx="14" ry="8" fill="#5d4037"/>
+                    <ellipse cx="12" cy="90" rx="14" ry="8" fill="#5d4037"/>
+                </g>
+                
+                <!-- 外国人 -->
+                <g transform="translate(620, 160)">
+                    <!-- 头发 -->
+                    <ellipse cx="0" cy="-60" rx="30" ry="18" fill="#8B4513"/>
+                    <ellipse cx="-15" cy="-50" rx="10" ry="15" fill="#8B4513"/>
+                    <ellipse cx="15" cy="-50" rx="10" ry="15" fill="#8B4513"/>
+                    <!-- 头部 -->
+                    <ellipse cx="0" cy="-35" rx="28" ry="30" fill="#ffcc99"/>
+                    <!-- 眼睛 -->
+                    <ellipse cx="-10" cy="-40" rx="5" ry="6" fill="#333"/>
+                    <ellipse cx="10" cy="-40" rx="5" ry="6" fill="#333"/>
+                    <circle cx="-8" cy="-42" r="2" fill="#fff"/>
+                    <circle cx="12" cy="-42" r="2" fill="#fff"/>
+                    <!-- 眉毛 -->
+                    <path d="M-15 -50 Q-10 -53 -5 -50" stroke="#8B4513" stroke-width="2" fill="none"/>
+                    <path d="M5 -50 Q10 -53 15 -50" stroke="#8B4513" stroke-width="2" fill="none"/>
+                    <!-- 鼻子 -->
+                    <ellipse cx="0" cy="-30" rx="4" ry="5" fill="#e0b080"/>
+                    <!-- 嘴巴 -->
+                    <path d="M-8 -18 Q0 -12 8 -18" stroke="#c17f50" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- 脸红 -->
+                    <ellipse cx="-18" cy="-25" rx="6" ry="4" fill="#ffb6c1" opacity="0.5"/>
+                    <ellipse cx="18" cy="-25" rx="6" ry="4" fill="#ffb6c1" opacity="0.5"/>
+                    <!-- 身体 -->
+                    <ellipse cx="0" cy="25" rx="35" ry="40" fill="#2196f3"/>
+                    <!-- 衣领 -->
+                    <path d="M-15 5 L0 20 L15 5" stroke="#fff" stroke-width="3" fill="none"/>
+                    <!-- 手臂 -->
+                    <ellipse cx="-40" cy="20" rx="10" ry="25" fill="#ffcc99"/>
+                    <ellipse cx="40" cy="20" rx="10" ry="25" fill="#ffcc99"/>
+                    <!-- 手 -->
+                    <circle cx="-40" cy="45" r="8" fill="#ffcc99"/>
+                    <circle cx="40" cy="45" r="8" fill="#ffcc99"/>
+                    <!-- 腿部 -->
+                    <ellipse cx="-12" cy="75" rx="12" ry="20" fill="#333"/>
+                    <ellipse cx="12" cy="75" rx="12" ry="20" fill="#333"/>
+                    <!-- 鞋子 -->
+                    <ellipse cx="-12" cy="95" rx="14" ry="8" fill="#5d4037"/>
+                    <ellipse cx="12" cy="95" rx="14" ry="8" fill="#5d4037"/>
+                </g>
+                
+                <!-- 外国人的对话框 -->
+                <g transform="translate(600, 50)">
+                    <!-- 气泡 -->
+                    <ellipse cx="0" cy="0" rx="100" ry="40" fill="#fff" stroke="#2196f3" stroke-width="3"/>
+                    <!-- 小尾巴 -->
+                    <path d="M-15 30 L-25 50 L-5 35" fill="#fff" stroke="#2196f3" stroke-width="3"/>
+                    <path d="M-23 45 L-15 30" stroke="#fff" stroke-width="3"/>
+                    <!-- 对话内容 -->
+                    <text x="0" y="5" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">你叫什么名字？</text>
+                </g>
+                
+                <!-- 中国人的对话框 -->
+                <g transform="translate(200, 50)">
+                    <!-- 气泡 -->
+                    <ellipse cx="0" cy="0" rx="80" ry="40" fill="#fff" stroke="#ff6b35" stroke-width="3"/>
+                    <!-- 小尾巴 -->
+                    <path d="M15 30 L25 50 L5 35" fill="#fff" stroke="#ff6b35" stroke-width="3"/>
+                    <path d="M23 45 L15 30" stroke="#fff" stroke-width="3"/>
+                    <!-- 对话内容 -->
+                    <text x="0" y="5" font-size="16" text-anchor="middle" fill="#333" font-weight="bold">我叫李明</text>
+                </g>
+                
+                <!-- 中间的对话气泡 -->
+                <g transform="translate(400, 100)">
+                    <path d="M-100 -30 Q-50 -50 0 -30 Q50 -50 100 -30 Q100 20 0 20 Q-100 20 -100 -30" fill="#fff" stroke="#333" stroke-width="2"/>
+                    <text x="0" y="0" font-size="18" text-anchor="middle" fill="#333">你叫什么名字？</text>
+                    <text x="0" y="25" font-size="14" text-anchor="middle" fill="#666">¿Cómo te llamas?</text>
+                </g>
+                
+                <!-- 问号和感叹号装饰 -->
+                <text x="280" y="60" font-size="30" fill="#ff6b35" font-weight="bold">?</text>
+                <text x="520" y="60" font-size="30" fill="#2196f3" font-weight="bold">!</text>
+            </svg>
+        </div>
+        
+        <div class="sections">
+            <div class="section" id="warmup">
+                <h2>课前热身</h2>
+                <p>图片匹配游戏</p>
+                <a href="warmup.html" class="btn">开始热身</a>
+            </div>
+            
+            <div class="section" id="reading">
+                <h2>课文朗读</h2>
+                <p>对话学习与朗读</p>
+                <a href="reading.html" class="btn">开始朗读</a>
+            </div>
+            
+            <div class="section" id="knowledge">
+                <h2>课堂知识点</h2>
+                <p>词汇与语法学习</p>
+                <a href="knowledge.html" class="btn">学习知识</a>
+            </div>
+            
+            <div class="section" id="practice">
+                <h2>课堂练习</h2>
+                <p>巩固练习与测试</p>
+                <a href="practice.html" class="btn">开始练习</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 加载学习进度
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('chineseLearningProgress') || '{}');
+            return progress;
+        }
+        
+        // 更新板块状态
+        function updateSections() {
+            const progress = loadProgress();
+            const sections = ['warmup', 'reading', 'knowledge', 'practice'];
+            
+            for (let i = 0; i < sections.length; i++) {
+                const section = document.getElementById(sections[i]);
+                if (i === 0 || progress[sections[i-1]]) {
+                    section.classList.remove('disabled');
+                } else {
+                    section.classList.add('disabled');
+                }
+                if (progress[sections[i]]) {
+                    section.classList.add('completed');
+                } else {
+                    section.classList.remove('completed');
+                }
+            }
+        }
+        
+        // 添加装饰元素
+        function addDecorations() {
+            const decorations = document.querySelector('.decorations');
+            
+            // 鲜花装饰
+            const flowers = [
+                { top: '10%', left: '5%', size: '60px' },
+                { top: '20%', right: '5%', size: '40px' },
+                { bottom: '10%', left: '8%', size: '50px' },
+                { bottom: '20%', right: '8%', size: '45px' }
+            ];
+            
+            flowers.forEach(flower => {
+                const div = document.createElement('div');
+                div.className = 'decoration flower';
+                div.style.top = flower.top;
+                div.style.left = flower.left;
+                div.style.right = flower.right;
+                div.style.bottom = flower.bottom;
+                div.style.width = flower.size;
+                div.style.height = flower.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="10" fill="#ff6b35"/>
+                        <circle cx="50" cy="20" r="15" fill="#ff8c69"/>
+                        <circle cx="80" cy="50" r="15" fill="#ff8c69"/>
+                        <circle cx="50" cy="80" r="15" fill="#ff8c69"/>
+                        <circle cx="20" cy="50" r="15" fill="#ff8c69"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+            
+            // 蝴蝶装饰
+            const butterflies = [
+                { top: '15%', left: '15%', size: '30px' },
+                { top: '25%', right: '15%', size: '25px' },
+                { bottom: '15%', left: '20%', size: '28px' },
+                { bottom: '25%', right: '20%', size: '22px' }
+            ];
+            
+            butterflies.forEach(butterfly => {
+                const div = document.createElement('div');
+                div.className = 'decoration butterfly';
+                div.style.top = butterfly.top;
+                div.style.left = butterfly.left;
+                div.style.right = butterfly.right;
+                div.style.bottom = butterfly.bottom;
+                div.style.width = butterfly.size;
+                div.style.height = butterfly.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 20 Q30 40 50 60 Q70 40 50 20" fill="#ff6b35"/>
+                        <path d="M50 20 Q30 30 20 50 Q30 70 50 60 Q70 70 80 50 Q70 30 50 20" fill="#ff8c69"/>
+                        <circle cx="50" cy="40" r="5" fill="#333"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+        }
+        
+        // 背景音乐控制
+        let isMusicPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
+        const musicControl = document.getElementById('musicControl');
+        const musicIcon = document.getElementById('musicIcon');
+        
+        // 页面加载完成后执行
+        window.addEventListener('load', function() {
+            addDecorations();
+            updateSections();
+            
+            // 初始状态：音乐未播放
+            updateMusicIcon();
+        });
+        
+        // 监听板块点击，确保只能按顺序访问
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = ['warmup', 'reading', 'knowledge', 'practice'];
+            
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.addEventListener('click', function(e) {
+                        const progress = loadProgress();
+                        // 检查是否可以访问该板块
+                        if (index > 0 && !progress[sections[index-1]]) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            alert('请先完成前一个板块的学习！');
+                        }
+                    });
+                    
+                    // 为链接添加点击事件阻止
+                    const link = section.querySelector('a');
+                    if (link) {
+                        link.addEventListener('click', function(e) {
+                            const progress = loadProgress();
+                            if (index > 0 && !progress[sections[index-1]]) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                alert('请先完成前一个板块的学习！');
+                            }
+                        });
+                    }
+                }
+            });
+        });
+        
+        // 监听板块点击，确保只能按顺序访问
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = ['warmup', 'reading', 'knowledge', 'practice'];
+            
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.addEventListener('click', function(e) {
+                        const progress = loadProgress();
+                        // 检查是否可以访问该板块
+                        if (index > 0 && !progress[sections[index-1]]) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            alert('请先完成前一个板块的学习！');
+                        }
+                    });
+                    
+                    // 为链接添加点击事件阻止
+                    const link = section.querySelector('a');
+                    if (link) {
+                        link.addEventListener('click', function(e) {
+                            const progress = loadProgress();
+                            if (index > 0 && !progress[sections[index-1]]) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                alert('请先完成前一个板块的学习！');
+                            }
+                        });
+                    }
+                }
+            });
+        });
+        
+        // 监听板块点击，确保只能按顺序访问
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = ['warmup', 'reading', 'knowledge', 'practice'];
+            
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.addEventListener('click', function(e) {
+                        const progress = loadProgress();
+                        // 检查是否可以访问该板块
+                        if (index > 0 && !progress[sections[index-1]]) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            alert('请先完成前一个板块的学习！');
+                        }
+                    });
+                    
+                    // 为链接添加点击事件阻止
+                    const link = section.querySelector('a');
+                    if (link) {
+                        link.addEventListener('click', function(e) {
+                            const progress = loadProgress();
+                            if (index > 0 && !progress[sections[index-1]]) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                alert('请先完成前一个板块的学习！');
+                            }
+                        });
+                    }
+                }
+            });
+        });
+        
+        // 监听板块点击，确保只能按顺序访问
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = ['warmup', 'reading', 'knowledge', 'practice'];
+            
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.addEventListener('click', function(e) {
+                        const progress = loadProgress();
+                        // 检查是否可以访问该板块
+                        if (index > 0 && !progress[sections[index-1]]) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            alert('请先完成前一个板块的学习！');
+                        }
+                    });
+                    
+                    // 为链接添加点击事件阻止
+                    const link = section.querySelector('a');
+                    if (link) {
+                        link.addEventListener('click', function(e) {
+                            const progress = loadProgress();
+                            if (index > 0 && !progress[sections[index-1]]) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                alert('请先完成前一个板块的学习！');
+                            }
+                        });
+                    }
+                }
+            });
+        });
+        
+        // 切换音乐播放状态
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+            } else {
+                bgMusic.volume = 0.5;
+                bgMusic.play().catch(function(error) {
+                    console.log('播放被阻止:', error);
+                    isMusicPlaying = false;
+                });
+                isMusicPlaying = true;
+            }
+            updateMusicIcon();
+        }
+        
+        // 更新音乐图标
+        function updateMusicIcon() {
+            if (isMusicPlaying) {
+                musicIcon.innerHTML = '<div class="pause-icon"><span></span><span></span></div>';
+                musicIcon.className = 'pause-icon';
+            } else {
+                musicIcon.innerHTML = '<div class="play-icon"></div>';
+                musicIcon.className = 'play-icon';
+            }
+        }
+    </script>
+</body>
+</html>

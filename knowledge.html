@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂知识点 - 你叫什么名字</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff6b35;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .knowledge-container {
+            background-color: #fff8f0;
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding-bottom: 35px;
+            border-bottom: 2px dashed #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateX(5px);
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        .section h2 {
+            color: #ff6b35;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ff6b35;
+            padding-bottom: 12px;
+            font-size: 1.4em;
+        }
+        
+        .section h3 {
+            color: #ff6b35;
+            margin: 20px 0 15px;
+            font-size: 1.2em;
+        }
+        
+        .grammar-explanation {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            line-height: 1.7;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .grammar-explanation:hover {
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.15);
+        }
+        
+        .grammar-explanation p {
+            margin-bottom: 15px;
+        }
+        
+        /* 拖拽游戏样式 */
+        .drag-game {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .drag-game:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.15);
+        }
+        
+        .game-title {
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .drag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+            min-height: 90px;
+            align-items: center;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .drag-item {
+            background-color: #ff6b35;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .drag-item:hover {
+            background-color: #e55a2b;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(255, 107, 53, 0.3);
+        }
+        
+        .drag-item:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        
+        /* 移动设备触摸样式 */
+        .drag-item {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .drop-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 70px;
+            padding: 20px;
+            border: 2px dashed #ff6b35;
+            border-radius: 10px;
+            margin: 20px 0;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone:hover {
+            border-color: #e55a2b;
+            background-color: rgba(255, 107, 53, 0.05);
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #e55a2b;
+            background-color: #fff8f0;
+            transform: scale(1.02);
+        }
+        
+        .sentence-display {
+            background-color: #f9f9f9;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        
+        .sentence-display:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .sentence-display.playing::after {
+            content: '';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border: 2px solid #ff6b35;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: translateY(-50%) rotate(0deg); }
+            100% { transform: translateY(-50%) rotate(360deg); }
+        }
+        
+        .feedback {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #ff6b35;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+        
+        .btn:hover::before {
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background-color: #e55a2b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 107, 53, 0.4);
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .decoration {
+            position: absolute;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .knowledge-container {
+                padding: 20px;
+            }
+            
+            .drag-item {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .drop-zone {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorations">
+        <!-- 装饰元素将通过JavaScript动态添加 -->
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>课堂知识点</h1>
+        </header>
+        
+        <div class="knowledge-container">
+            <!-- 知识点1：疑问代词“什么” -->
+            <div class="section">
+                <h2>知识点1：疑问代词"什么" El pronombre interrogativo "什么"</h2>
+                <div class="grammar-explanation">
+                    <p>疑问代词"什么"表示疑问，用在疑问句中可直接作宾语，或者与后接名词性成分一起做宾语。</p>
+                    <p>El pronombre interrogativo "什么" se usa en oraciones interrogativas, sirviendo como objeto por sí solo o junto con un elemento nominal que lo sigue.</p>
+                </div>
+                
+                <!-- 游戏1：你叫什么名字？ -->
+                <div class="drag-game">
+                    <div class="game-title">Juego: Ordenar los componentes de la oración</div>
+                    <div class="drag-container" id="dragContainer1">
+                        <div class="drag-item" draggable="true" data-id="你">你</div>
+                        <div class="drag-item" draggable="true" data-id="什么">什么</div>
+                        <div class="drag-item" draggable="true" data-id="名字">名字</div>
+                        <div class="drag-item" draggable="true" data-id="叫">叫</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone1"></div>
+                    <div class="feedback" id="feedback1"></div>
+                    <div class="sentence-display" id="sentence1" style="display: none;">你叫什么名字？</div>
+                </div>
+                
+                <!-- 游戏2：这是什么书？ -->
+                <div class="drag-game">
+                    <div class="game-title">Juego: Ordenar los componentes de la oración</div>
+                    <div class="drag-container" id="dragContainer2">
+                        <div class="drag-item" draggable="true" data-id="这">这</div>
+                        <div class="drag-item" draggable="true" data-id="是">是</div>
+                        <div class="drag-item" draggable="true" data-id="什么">什么</div>
+                        <div class="drag-item" draggable="true" data-id="书">书</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone2"></div>
+                    <div class="feedback" id="feedback2"></div>
+                    <div class="sentence-display" id="sentence2" style="display: none;">这是什么书？</div>
+                </div>
+            </div>
+            
+            <!-- 知识点2：“是”字句 -->
+            <div class="section">
+                <h2>知识点2："是"字句 La oración con "是"</h2>
+                <div class="grammar-explanation">
+                    <p>'是' 字句是由 '是' 构成的判断句，用于表达人或事物等于什么或者属于什么。其否定形式是在 '是' 前加上否定副词 '不'。</p>
+                    <p>La oración con '是' es una oración determinativa con '是', que indica a qué equivale o a qué pertenece alguien o algo. La forma negativa se forma agregando el adverbio negativo '不' antes de '是'.</p>
+                </div>
+                
+                <!-- 游戏3：李月是老师 -->
+                <div class="drag-game">
+                    <div class="game-title">Juego: Ordenar los componentes de la oración</div>
+                    <div class="drag-container" id="dragContainer3">
+                        <div class="drag-item" draggable="true" data-id="李月">李月</div>
+                        <div class="drag-item" draggable="true" data-id="是">是</div>
+                        <div class="drag-item" draggable="true" data-id="老师">老师</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone3"></div>
+                    <div class="feedback" id="feedback3"></div>
+                    <div class="sentence-display" id="sentence3" style="display: none;">李月是老师</div>
+                </div>
+                
+                <!-- 游戏4：我不是老师 -->
+                <div class="drag-game">
+                    <div class="game-title">Juego: Ordenar los componentes de la oración</div>
+                    <div class="drag-container" id="dragContainer4">
+                        <div class="drag-item" draggable="true" data-id="我">我</div>
+                        <div class="drag-item" draggable="true" data-id="不">不</div>
+                        <div class="drag-item" draggable="true" data-id="是">是</div>
+                        <div class="drag-item" draggable="true" data-id="老师">老师</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone4"></div>
+                    <div class="feedback" id="feedback4"></div>
+                    <div class="sentence-display" id="sentence4" style="display: none;">我不是老师</div>
+                </div>
+            </div>
+            
+            <!-- 知识点3：用“吗”的疑问句 -->
+            <div class="section">
+                <h2>知识点3：用"吗"的疑问句 Oraciones interrogativas con "吗"</h2>
+                <div class="grammar-explanation">
+                    <p>疑问助词 '吗' 表示疑问语气，用在陈述句句尾构成疑问句。</p>
+                    <p>La partícula '吗' indica un tono interrogativo. Cuando '吗' se agrega al final de una oración declarativa, la oración declarativa se convierte en una pregunta.</p>
+                </div>
+                
+                <!-- 游戏5：你是中国人吗？ -->
+                <div class="drag-game">
+                    <div class="game-title">Juego: Ordenar los componentes de la oración</div>
+                    <div class="drag-container" id="dragContainer5">
+                        <div class="drag-item" draggable="true" data-id="你">你</div>
+                        <div class="drag-item" draggable="true" data-id="是">是</div>
+                        <div class="drag-item" draggable="true" data-id="中国人">中国人</div>
+                        <div class="drag-item" draggable="true" data-id="吗">吗</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone5"></div>
+                    <div class="feedback" id="feedback5"></div>
+                    <div class="sentence-display" id="sentence5" style="display: none;">你是中国人吗？</div>
+                </div>
+                
+                <!-- 游戏6：你是老师吗？ -->
+                <div class="drag-game">
+                    <div class="game-title">Juego: Ordenar los componentes de la oración</div>
+                    <div class="drag-container" id="dragContainer6">
+                        <div class="drag-item" draggable="true" data-id="你">你</div>
+                        <div class="drag-item" draggable="true" data-id="是">是</div>
+                        <div class="drag-item" draggable="true" data-id="老师">老师</div>
+                        <div class="drag-item" draggable="true" data-id="吗">吗</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone6"></div>
+                    <div class="feedback" id="feedback6"></div>
+                    <div class="sentence-display" id="sentence6" style="display: none;">你是老师吗？</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <a href="index.html" class="btn" onclick="completeSection('knowledge')">完成学习，返回主页面</a>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏数据配置
+        const gameConfig = [
+            {
+                id: 1,
+                correctOrder: ['你', '叫', '什么', '名字'],
+                sentence: '你叫什么名字？',
+                audioFile: 'sentence1.mp3'
+            },
+            {
+                id: 2,
+                correctOrder: ['这', '是', '什么', '书'],
+                sentence: '这是什么书？',
+                audioFile: 'sentence2.mp3'
+            },
+            {
+                id: 3,
+                correctOrder: ['李月', '是', '老师'],
+                sentence: '李月是老师',
+                audioFile: 'sentence3.mp3',
+                alternativeOrder: ['老师', '是', '李月'],
+                alternativeAudioFile: 'sentence3(2).mp3',
+                alternativeSentence: '老师是李月'
+            },
+            {
+                id: 4,
+                correctOrder: ['我', '不', '是', '老师'],
+                sentence: '我不是老师',
+                audioFile: 'sentence4.mp3',
+                alternativeOrder: ['老师', '不', '是', '我'],
+                alternativeAudioFile: 'sentence4(2).mp3',
+                alternativeSentence: '老师不是我'
+            },
+            {
+                id: 5,
+                correctOrder: ['你', '是', '中国人', '吗'],
+                sentence: '你是中国人吗？',
+                audioFile: 'sentence5.mp3'
+            },
+            {
+                id: 6,
+                correctOrder: ['你', '是', '老师', '吗'],
+                sentence: '你是老师吗？',
+                audioFile: 'sentence6.mp3'
+            }
+        ];
+        
+        // 存储用户的排列结果
+        const userOrders = {};
+        
+        // Web Audio API 音效合成
+        let audioContext;
+        
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        function playSuccessSound() {
+            initAudioContext();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+            oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.3); // A5
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+        
+        function playFailureSound() {
+            initAudioContext();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(880, audioContext.currentTime); // A5
+            oscillator.frequency.exponentialRampToValueAtTime(523.25, audioContext.currentTime + 0.3); // C5
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+        
+        // 播放句子音频
+        function playSentenceAudio(sentenceId) {
+            const sentenceElement = document.getElementById(`sentence${sentenceId}`);
+            if (!sentenceElement) return;
+            
+            const game = gameConfig.find(g => g.id === sentenceId);
+            if (!game) return;
+            
+            try {
+                // 显示播放状态
+                sentenceElement.classList.add('playing');
+                
+                // 根据用户的排列结果选择音频文件
+                let audioFile = game.audioFile;
+                const userOrder = userOrders[sentenceId];
+                
+                if (userOrder && game.alternativeOrder && 
+                    JSON.stringify(userOrder) === JSON.stringify(game.alternativeOrder)) {
+                    audioFile = game.alternativeAudioFile;
+                }
+                
+                // 创建音频对象
+                const audio = new Audio(`sounds/sentences/${audioFile}`);
+                
+                // 音频播放结束后移除播放状态
+                audio.onended = function() {
+                    sentenceElement.classList.remove('playing');
+                };
+                
+                // 播放音频
+                audio.play();
+            } catch (error) {
+                console.error('播放音频时出错:', error);
+                sentenceElement.classList.remove('playing');
+            }
+        }
+        
+        // 打乱数组顺序的函数
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // 初始化拖拽功能
+        function initDragAndDrop() {
+            gameConfig.forEach(game => {
+                const dragContainer = document.getElementById(`dragContainer${game.id}`);
+                const dropZone = document.getElementById(`dropZone${game.id}`);
+                
+                if (!dragContainer || !dropZone) return;
+                
+                // 获取所有拖拽元素
+                const dragItems = Array.from(dragContainer.querySelectorAll('.drag-item'));
+                
+                // 打乱元素顺序
+                const shuffledItems = shuffleArray(dragItems);
+                
+                // 清空容器并重新添加打乱后的元素
+                dragContainer.innerHTML = '';
+                shuffledItems.forEach(item => {
+                    // 重新添加事件监听
+                    item.addEventListener('dragstart', function(e) {
+                        e.dataTransfer.setData('text/plain', this.dataset.id);
+                        this.style.opacity = '0.5';
+                    });
+                    
+                    item.addEventListener('dragend', function() {
+                        this.style.opacity = '1';
+                    });
+                    
+                    // 为移动设备添加触摸事件
+                    let touchStartX, touchStartY;
+                    let isDragging = false;
+                    
+                    item.addEventListener('touchstart', function(e) {
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                        this.style.opacity = '0.5';
+                        this.style.transform = 'scale(1.05)';
+                        isDragging = true;
+                    });
+                    
+                    item.addEventListener('touchmove', function(e) {
+                        if (isDragging) {
+                            e.preventDefault();
+                        }
+                    });
+                    
+                    item.addEventListener('touchend', function(e) {
+                        if (isDragging) {
+                            this.style.opacity = '1';
+                            this.style.transform = 'scale(1)';
+                            
+                            // 计算触摸结束位置
+                            const touch = e.changedTouches[0];
+                            const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
+                            
+                            // 检查是否拖放到了放置区域
+                            const dropTarget = targetElement ? targetElement.closest('.drop-zone') : null;
+                            if (dropTarget) {
+                                // 克隆元素到放置区域
+                                const clone = this.cloneNode(true);
+                                clone.draggable = false;
+                                clone.style.cursor = 'default';
+                                dropTarget.appendChild(clone);
+                                
+                                // 检查排序是否正确
+                                checkOrder(game.id);
+                            }
+                            
+                            isDragging = false;
+                        }
+                    });
+                    
+                    dragContainer.appendChild(item);
+                });
+                
+                // 为放置区域添加事件监听
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('drag-over');
+                });
+                
+                dropZone.addEventListener('dragleave', function() {
+                    this.classList.remove('drag-over');
+                });
+                
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('drag-over');
+                    
+                    const draggedId = e.dataTransfer.getData('text/plain');
+                    const draggedItem = dragContainer.querySelector(`[data-id="${draggedId}"]`);
+                    
+                    if (draggedItem) {
+                        // 克隆元素到放置区域
+                        const clone = draggedItem.cloneNode(true);
+                        clone.draggable = false;
+                        clone.style.cursor = 'default';
+                        this.appendChild(clone);
+                    }
+                    
+                    // 检查排序是否正确
+                    checkOrder(game.id);
+                });
+            });
+        }
+        
+        // 检查句子排序是否正确
+        function checkOrder(gameId) {
+            const game = gameConfig.find(g => g.id === gameId);
+            if (!game) return;
+            
+            const dropZone = document.getElementById(`dropZone${gameId}`);
+            const feedback = document.getElementById(`feedback${gameId}`);
+            const sentenceDisplay = document.getElementById(`sentence${gameId}`);
+            
+            if (!dropZone || !feedback || !sentenceDisplay) return;
+            
+            // 获取当前排序
+            const currentOrder = [];
+            dropZone.querySelectorAll('.drag-item').forEach(item => {
+                currentOrder.push(item.dataset.id);
+            });
+            
+            // 存储用户的排列结果
+            userOrders[gameId] = currentOrder;
+            
+            // 检查是否与正确顺序匹配或符合语法原则
+            let isCorrect = false;
+            
+            // 检查是否完全匹配
+            if (JSON.stringify(currentOrder) === JSON.stringify(game.correctOrder)) {
+                isCorrect = true;
+            } else if (game.alternativeOrder && JSON.stringify(currentOrder) === JSON.stringify(game.alternativeOrder)) {
+                isCorrect = true;
+            } else {
+                // 检查是否符合语法原则（根据不同句子类型的语法规则）
+                isCorrect = checkGrammarRules(gameId, currentOrder);
+            }
+            
+            if (isCorrect) {
+                // 显示成功反馈
+                feedback.className = 'feedback correct';
+                feedback.textContent = '排序正确！';
+                playSuccessSound();
+                
+                // 显示完整句子并添加点击事件
+                let displaySentence = game.sentence;
+                if (game.alternativeOrder && JSON.stringify(currentOrder) === JSON.stringify(game.alternativeOrder)) {
+                    displaySentence = game.alternativeSentence;
+                }
+                sentenceDisplay.textContent = displaySentence;
+                sentenceDisplay.style.display = 'block';
+                sentenceDisplay.onclick = function() {
+                    playSentenceAudio(gameId);
+                };
+            } else if (currentOrder.length === game.correctOrder.length) {
+                // 显示失败反馈
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = '排序不正确，请再试一次！';
+                playFailureSound();
+                
+                // 清空排序栏
+                dropZone.innerHTML = '';
+                // 清除用户的排列结果
+                delete userOrders[gameId];
+            }
+            
+            // 1.5秒后清除反馈
+            setTimeout(() => {
+                feedback.textContent = '';
+                feedback.className = 'feedback';
+            }, 1500);
+        }
+        
+        // 检查句子是否符合语法原则
+        function checkGrammarRules(gameId, currentOrder) {
+            // 根据不同游戏ID检查语法规则
+            switch(gameId) {
+                case 1: // 你叫什么名字？
+                    // 允许的结构：你 + 叫 + 什么 + 名字
+                    return currentOrder[0] === '你' && currentOrder[1] === '叫' && 
+                           currentOrder[2] === '什么' && currentOrder[3] === '名字';
+                    
+                case 2: // 这是什么书？
+                    // 允许的结构：这 + 是 + 什么 + 书
+                    return currentOrder[0] === '这' && currentOrder[1] === '是' && 
+                           currentOrder[2] === '什么' && currentOrder[3] === '书';
+                    
+                case 3: // 李月是老师
+                    // 允许的结构：主语 + 是 + 宾语 或 宾语 + 是 + 主语
+                    return (currentOrder[0] === '李月' && currentOrder[1] === '是' && 
+                            currentOrder[2] === '老师') || 
+                           (currentOrder[0] === '老师' && currentOrder[1] === '是' && 
+                            currentOrder[2] === '李月');
+                    
+                case 4: // 我不是老师
+                    // 允许的结构：主语 + 不 + 是 + 宾语 或 宾语 + 不 + 是 + 主语
+                    return (currentOrder[0] === '我' && currentOrder[1] === '不' && 
+                            currentOrder[2] === '是' && currentOrder[3] === '老师') || 
+                           (currentOrder[0] === '老师' && currentOrder[1] === '不' && 
+                            currentOrder[2] === '是' && currentOrder[3] === '我');
+                    
+                case 5: // 你是中国人吗？
+                    // 允许的结构：你 + 是 + 中国人 + 吗
+                    return currentOrder[0] === '你' && currentOrder[1] === '是' && 
+                           currentOrder[2] === '中国人' && currentOrder[3] === '吗';
+                    
+                case 6: // 你是老师吗？
+                    // 允许的结构：你 + 是 + 老师 + 吗
+                    return currentOrder[0] === '你' && currentOrder[1] === '是' && 
+                           currentOrder[2] === '老师' && currentOrder[3] === '吗';
+                    
+                default:
+                    return false;
+            }
+        }
+        
+        // 完成板块学习
+        function completeSection(sectionId) {
+            const progress = JSON.parse(localStorage.getItem('chineseLearningProgress') || '{}');
+            progress[sectionId] = true;
+            localStorage.setItem('chineseLearningProgress', JSON.stringify(progress));
+        }
+        
+        // 添加装饰元素
+        function addDecorations() {
+            const decorations = document.querySelector('.decorations');
+            
+            // 鲜花装饰
+            const flowers = [
+                { top: '10%', left: '5%', size: '60px' },
+                { top: '20%', right: '5%', size: '40px' },
+                { bottom: '10%', left: '8%', size: '50px' },
+                { bottom: '20%', right: '8%', size: '45px' }
+            ];
+            
+            flowers.forEach(flower => {
+                const div = document.createElement('div');
+                div.className = 'decoration flower';
+                div.style.top = flower.top;
+                div.style.left = flower.left;
+                div.style.right = flower.right;
+                div.style.bottom = flower.bottom;
+                div.style.width = flower.size;
+                div.style.height = flower.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="10" fill="#ff6b35"/>
+                        <circle cx="50" cy="20" r="15" fill="#ff8c69"/>
+                        <circle cx="80" cy="50" r="15" fill="#ff8c69"/>
+                        <circle cx="50" cy="80" r="15" fill="#ff8c69"/>
+                        <circle cx="20" cy="50" r="15" fill="#ff8c69"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+            
+            // 蝴蝶装饰
+            const butterflies = [
+                { top: '15%', left: '15%', size: '30px' },
+                { top: '25%', right: '15%', size: '25px' },
+                { bottom: '15%', left: '20%', size: '28px' },
+                { bottom: '25%', right: '20%', size: '22px' }
+            ];
+            
+            butterflies.forEach(butterfly => {
+                const div = document.createElement('div');
+                div.className = 'decoration butterfly';
+                div.style.top = butterfly.top;
+                div.style.left = butterfly.left;
+                div.style.right = butterfly.right;
+                div.style.bottom = butterfly.bottom;
+                div.style.width = butterfly.size;
+                div.style.height = butterfly.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 20 Q30 40 50 60 Q70 40 50 20" fill="#ff6b35"/>
+                        <path d="M50 20 Q30 30 20 50 Q30 70 50 60 Q70 70 80 50 Q70 30 50 20" fill="#ff8c69"/>
+                        <circle cx="50" cy="40" r="5" fill="#333"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+        }
+        
+        // 页面加载完成后执行
+        window.addEventListener('load', function() {
+            addDecorations();
+            initDragAndDrop();
+        });
+    </script>
+</body>
+</html>

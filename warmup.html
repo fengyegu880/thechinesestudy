@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课前热身 - 你叫什么名字</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff6b35;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            background-color: #fff8f0;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .score-section {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-item h3 {
+            color: #ff6b35;
+            margin-bottom: 5px;
+        }
+        
+        .score-item .value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .stars {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .star {
+            width: 30px;
+            height: 30px;
+            fill: #ffd700;
+        }
+        
+        .star.empty {
+            fill: #ddd;
+        }
+        
+        .game-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .images-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .images-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        
+        .image-item {
+            background-color: #fff;
+            border: 2px solid #ff6b35;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .image-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+            border-color: #e55a2b;
+        }
+        
+        .image-item img {
+            max-width: 100%;
+            max-height: 120px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .image-item.selected {
+            border-color: #4caf50;
+            background-color: #e8f5e8;
+        }
+        
+        .words-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .words-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .word-item {
+            background-color: #fff;
+            border: 2px solid #ff6b35;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .word-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+            border-color: #e55a2b;
+        }
+        
+        .word-item .chinese {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .word-item .pinyin {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .word-item.selected {
+            border-color: #4caf50;
+            background-color: #e8f5e8;
+        }
+        
+        .feedback {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #ff6b35;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: #e55a2b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .decoration {
+            position: absolute;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .game-container {
+                padding: 20px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+        }
+        
+        .video-container {
+            margin: 20px 0;
+            text-align: center;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .video-container video {
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 100%;
+            max-height: 350px;
+            width: auto;
+            height: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .video-container {
+                max-width: 100%;
+            }
+            
+            .video-container video {
+                max-height: 250px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .video-container video {
+                max-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorations">
+        <!-- 装饰元素将通过JavaScript动态添加 -->
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>课前热身 - 图片匹配游戏</h1>
+        </header>
+        
+        <div class="module">
+            <h2>课堂导入</h2>
+            <p>观看下面的视频，了解如何用中文介绍自己</p>
+            <div class="video-container">
+                <video controls width="100%" max-width="800px" height="auto">
+                    <source src="video/校园对话视频生成.mp4" type="video/mp4">
+                    您的浏览器不支持视频标签。
+                </video>
+            </div>
+        </div>
+        
+        <div class="game-container">
+            <div class="game-header">
+                <div class="score-section">
+                    <div class="score-item">
+                        <h3>得分</h3>
+                        <div class="value" id="score">0</div>
+                    </div>
+                    <div class="score-item">
+                        <h3>连击</h3>
+                        <div class="value" id="combo">0</div>
+                    </div>
+                    <div class="score-item">
+                        <h3>星级</h3>
+                        <div class="stars" id="stars">
+                            <svg class="star empty" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg class="star empty" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg class="star empty" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg class="star empty" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg class="star empty" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-content">
+                <div class="images-section">
+                    <h2 style="color: #ff6b35; margin-bottom: 20px;">图片</h2>
+                    <div class="images-container" id="imagesContainer">
+                        <!-- 图片将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+                
+                <div class="words-section">
+                    <h2 style="color: #ff6b35; margin-bottom: 20px;">词语</h2>
+                    <div class="words-container" id="wordsContainer">
+                        <!-- 词语将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+        </div>
+        
+        <div class="btn-container">
+            <a href="index.html" class="btn" onclick="completeSection('warmup')">完成热身，返回主页面</a>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏数据
+        const gameData = {
+            images: [
+                { id: 1, src: "images/flag-china.png", correctWord: "中国" },
+                { id: 2, src: "images/flag-usa.png", correctWord: "美国" },
+                { id: 3, src: "images/teacher.png", correctWord: "老师" },
+                { id: 4, src: "images/students.png", correctWord: "学生" },
+                { id: 5, src: "images/kobe.png", correctWord: "美国人" },
+                { id: 6, src: "images/chinese-person.png", correctWord: "中国人" }
+            ],
+            words: [
+                { word: "中国", pinyin: "Zhōng guó" },
+                { word: "美国", pinyin: "Měi guó" },
+                { word: "中国人", pinyin: "Zhōng guó rén" },
+                { word: "美国人", pinyin: "Měi guó rén" },
+                { word: "老师", pinyin: "Lǎo shī" },
+                { word: "学生", pinyin: "Xué shēng" }
+            ]
+        };
+        
+        // 游戏状态
+        let gameState = {
+            score: 0,
+            combo: 0,
+            selectedImage: null,
+            selectedWord: null,
+            matchedPairs: 0,
+            totalPairs: 6
+        };
+        
+        // Web Audio API 上下文
+        let audioContext;
+        
+        // 初始化音频上下文
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        // 播放音效
+        function playSound(frequency, duration, type = 'sine') {
+            initAudioContext();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // 播放正确音效
+        function playCorrectSound() {
+            playSound(800, 0.2);
+            playSound(1000, 0.2, 'square');
+        }
+        
+        // 播放错误音效
+        function playErrorSound() {
+            playSound(300, 0.3, 'sawtooth');
+        }
+        
+        // 播放连击音效
+        function playComboSound() {
+            playSound(1200, 0.1);
+            playSound(1400, 0.1);
+        }
+        
+        // 播放通关音效
+        function playWinSound() {
+            playSound(500, 0.2);
+            playSound(600, 0.2);
+            playSound(700, 0.2);
+            playSound(800, 0.3);
+        }
+        
+        // 播放失败音效
+        function playLoseSound() {
+            playSound(400, 0.2);
+            playSound(300, 0.2);
+            playSound(200, 0.4);
+        }
+        
+        // 播放词语发音（模拟）
+        function playWordSound(word) {
+            initAudioContext();
+            // 实际项目中，这里会播放真实的词语发音
+            console.log(`播放词语发音：${word}`);
+            playSound(600, 0.3);
+        }
+        
+        // 创建五彩纸屑
+        function createConfetti() {
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // 随机颜色
+                const colors = ['#ff6b35', '#ff8c69', '#ffd700', '#4caf50', '#2196f3'];
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 随机位置
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                
+                // 随机大小
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+                
+                // 随机动画
+                const duration = Math.random() * 3 + 2;
+                const horizontalMove = (Math.random() - 0.5) * 200;
+                
+                confetti.style.transition = `all ${duration}s ease-in-out`;
+                
+                document.body.appendChild(confetti);
+                
+                // 触发动画
+                setTimeout(() => {
+                    confetti.style.top = '100%';
+                    confetti.style.transform = `translateX(${horizontalMove}px) rotate(720deg)`;
+                }, 10);
+                
+                // 清理
+                setTimeout(() => {
+                    confetti.remove();
+                }, duration * 1000);
+            }
+        }
+        
+        // 更新得分
+        function updateScore(points) {
+            gameState.score += points;
+            document.getElementById('score').textContent = gameState.score;
+            updateStars();
+        }
+        
+        // 更新连击
+        function updateCombo() {
+            gameState.combo++;
+            document.getElementById('combo').textContent = gameState.combo;
+            
+            if (gameState.combo >= 3) {
+                playComboSound();
+                updateScore(gameState.combo * 10);
+            }
+        }
+        
+        // 重置连击
+        function resetCombo() {
+            gameState.combo = 0;
+            document.getElementById('combo').textContent = gameState.combo;
+        }
+        
+        // 更新星级评价
+        function updateStars() {
+            const stars = document.querySelectorAll('.star');
+            const score = gameState.score;
+            
+            stars.forEach((star, index) => {
+                if (score >= (index + 1) * 100) {
+                    star.classList.remove('empty');
+                } else {
+                    star.classList.add('empty');
+                }
+            });
+        }
+        
+        // 显示反馈
+        function showFeedback(message, isCorrect) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 2000);
+        }
+        
+        // 检查匹配
+        function checkMatch() {
+            if (gameState.selectedImage && gameState.selectedWord) {
+                const image = gameData.images.find(img => img.id === gameState.selectedImage);
+                const word = gameData.words.find(w => w.word === gameState.selectedWord);
+                
+                if (image.correctWord === word.word) {
+                    // 匹配正确
+                    playCorrectSound();
+                    showFeedback('匹配正确！', true);
+                    updateCombo();
+                    updateScore(50);
+                    
+                    // 禁用已匹配的元素
+                    const selectedImageElement = document.querySelector(`.image-item[data-id="${gameState.selectedImage}"]`);
+                    const selectedWordElement = document.querySelector(`.word-item[data-word="${gameState.selectedWord}"]`);
+                    
+                    selectedImageElement.style.opacity = '0.5';
+                    selectedImageElement.style.cursor = 'default';
+                    selectedWordElement.style.opacity = '0.5';
+                    selectedWordElement.style.cursor = 'default';
+                    
+                    selectedImageElement.removeEventListener('click', handleImageClick);
+                    selectedWordElement.removeEventListener('click', handleWordClick);
+                    
+                    gameState.matchedPairs++;
+                    
+                    // 检查是否完成游戏
+                    if (gameState.matchedPairs === gameState.totalPairs) {
+                        setTimeout(() => {
+                            playWinSound();
+                            createConfetti();
+                            showFeedback('恭喜你完成了所有匹配！', true);
+                        }, 500);
+                    }
+                } else {
+                    // 匹配错误
+                    playErrorSound();
+                    showFeedback('匹配错误，请再试一次！', false);
+                    resetCombo();
+                }
+                
+                // 重置选择
+                gameState.selectedImage = null;
+                gameState.selectedWord = null;
+                
+                // 移除选中状态
+                document.querySelectorAll('.image-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                document.querySelectorAll('.word-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+            }
+        }
+        
+        // 处理图片点击
+        function handleImageClick(e) {
+            const imageId = parseInt(e.currentTarget.dataset.id);
+            gameState.selectedImage = imageId;
+            
+            // 更新选中状态
+            document.querySelectorAll('.image-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            e.currentTarget.classList.add('selected');
+            
+            checkMatch();
+        }
+        
+        // 处理词语点击
+        function handleWordClick(e) {
+            const word = e.currentTarget.dataset.word;
+            playWordSound(word);
+            gameState.selectedWord = word;
+            
+            // 更新选中状态
+            document.querySelectorAll('.word-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            e.currentTarget.classList.add('selected');
+            
+            checkMatch();
+        }
+        
+        // 初始化游戏
+        function initGame() {
+            // 清空容器
+            document.getElementById('imagesContainer').innerHTML = '';
+            document.getElementById('wordsContainer').innerHTML = '';
+            
+            // 添加图片
+            gameData.images.forEach(image => {
+                const imageItem = document.createElement('div');
+                imageItem.className = 'image-item';
+                imageItem.dataset.id = image.id;
+                imageItem.innerHTML = `
+                    <img src="${image.src}" alt="图片${image.id}">
+                    <div>图片${image.id}</div>
+                `;
+                imageItem.addEventListener('click', handleImageClick);
+                document.getElementById('imagesContainer').appendChild(imageItem);
+            });
+            
+            // 添加词语
+            gameData.words.forEach(word => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.dataset.word = word.word;
+                wordItem.innerHTML = `
+                    <div class="chinese">${word.word}</div>
+                    <div class="pinyin">${word.pinyin}</div>
+                `;
+                wordItem.addEventListener('click', handleWordClick);
+                document.getElementById('wordsContainer').appendChild(wordItem);
+            });
+        }
+        
+        // 完成板块学习
+        function completeSection(sectionId) {
+            const progress = JSON.parse(localStorage.getItem('chineseLearningProgress') || '{}');
+            progress[sectionId] = true;
+            localStorage.setItem('chineseLearningProgress', JSON.stringify(progress));
+        }
+        
+        // 添加装饰元素
+        function addDecorations() {
+            const decorations = document.querySelector('.decorations');
+            
+            // 鲜花装饰
+            const flowers = [
+                { top: '10%', left: '5%', size: '60px' },
+                { top: '20%', right: '5%', size: '40px' },
+                { bottom: '10%', left: '8%', size: '50px' },
+                { bottom: '20%', right: '8%', size: '45px' }
+            ];
+            
+            flowers.forEach(flower => {
+                const div = document.createElement('div');
+                div.className = 'decoration flower';
+                div.style.top = flower.top;
+                div.style.left = flower.left;
+                div.style.right = flower.right;
+                div.style.bottom = flower.bottom;
+                div.style.width = flower.size;
+                div.style.height = flower.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="10" fill="#ff6b35"/>
+                        <circle cx="50" cy="20" r="15" fill="#ff8c69"/>
+                        <circle cx="80" cy="50" r="15" fill="#ff8c69"/>
+                        <circle cx="50" cy="80" r="15" fill="#ff8c69"/>
+                        <circle cx="20" cy="50" r="15" fill="#ff8c69"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+            
+            // 蝴蝶装饰
+            const butterflies = [
+                { top: '15%', left: '15%', size: '30px' },
+                { top: '25%', right: '15%', size: '25px' },
+                { bottom: '15%', left: '20%', size: '28px' },
+                { bottom: '25%', right: '20%', size: '22px' }
+            ];
+            
+            butterflies.forEach(butterfly => {
+                const div = document.createElement('div');
+                div.className = 'decoration butterfly';
+                div.style.top = butterfly.top;
+                div.style.left = butterfly.left;
+                div.style.right = butterfly.right;
+                div.style.bottom = butterfly.bottom;
+                div.style.width = butterfly.size;
+                div.style.height = butterfly.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 20 Q30 40 50 60 Q70 40 50 20" fill="#ff6b35"/>
+                        <path d="M50 20 Q30 30 20 50 Q30 70 50 60 Q70 70 80 50 Q70 30 50 20" fill="#ff8c69"/>
+                        <circle cx="50" cy="40" r="5" fill="#333"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+        }
+        
+        // 页面加载完成后执行
+        window.addEventListener('load', function() {
+            addDecorations();
+            initGame();
+        });
+    </script>
+</body>
+</html>

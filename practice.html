@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂练习 - 你叫什么名字</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff6b35;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            color: #ff6b35;
+            margin: 30px 0 20px;
+            border-bottom: 2px solid #ff6b35;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: #ff6b35;
+            margin: 20px 0 15px;
+        }
+        
+        .module {
+            background-color: #fff8f0;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        
+        /* 实际运用模块 */
+        .question {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .question p {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .pinyin {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .audio-controls {
+            margin: 15px 0;
+        }
+        
+        .audio-btn {
+            background-color: #ff6b35;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .audio-btn:hover {
+            background-color: #e55a2b;
+        }
+        
+        .audio-btn.playing {
+            background-color: #4CAF50;
+        }
+        
+        .recording-controls {
+            margin: 15px 0;
+        }
+        
+        .record-btn {
+            background-color: #ff6b35;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .record-btn:hover {
+            background-color: #e55a2b;
+        }
+        
+        .record-btn.recording {
+            background-color: #f44336;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .status {
+            margin-left: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* 图片描述模块 */
+        .image-description-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .image-item {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .image-item img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .sentence {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            min-height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .blank {
+            width: 60px;
+            height: 30px;
+            border: 2px dashed #ff6b35;
+            border-radius: 5px;
+            display: inline-block;
+            position: relative;
+        }
+        
+        .drag-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .drag-word {
+            background-color: #ff6b35;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+        
+        .drag-word:hover {
+            transform: scale(1.05);
+        }
+        
+        .drag-word:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+            opacity: 0.8;
+        }
+        
+        .drop-zone {
+            min-height: 40px;
+            padding: 10px;
+            border: 2px dashed #ff6b35;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .check-btn {
+            background-color: #ff6b35;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .check-btn:hover {
+            background-color: #e55a2b;
+        }
+        
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        /* 发音辨析模块 */
+        .pronunciation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .pronunciation-item {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .pronunciation-item img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .initial {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .phonetic {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 汉字笔画模块 */
+        .hanzi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .hanzi-item {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .hanzi-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .hanzi-canvas {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            position: relative;
+            background-image: 
+                linear-gradient(#e0e0e0 1px, transparent 1px),
+                linear-gradient(90deg, #e0e0e0 1px, transparent 1px),
+                linear-gradient(45deg, transparent 49.5%, #f0e0e0 49.5%, #f0e0e0 50.5%, transparent 50.5%),
+                linear-gradient(-45deg, transparent 49.5%, #f0e0e0 49.5%, #f0e0e0 50.5%, transparent 50.5%);
+            background-size: 100% 100%;
+            border: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hanzi-canvas img {
+            max-width: 80%;
+            max-height: 80%;
+        }
+        
+        .hanzi-description {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #ff6b35;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: #e55a2b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .decoration {
+            position: absolute;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .module {
+                padding: 20px;
+            }
+            
+            .question {
+                padding: 15px;
+            }
+            
+            .image-description-grid,
+            .pronunciation-grid,
+            .hanzi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .audio-btn,
+            .record-btn {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .module {
+                padding: 15px;
+            }
+            
+            .sentence {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorations">
+        <!-- 装饰元素将通过JavaScript动态添加 -->
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>课堂练习</h1>
+        </header>
+        
+        <!-- 实际运用 -->
+        <div class="module">
+            <h2>一、实际运用</h2>
+            
+            <div class="question">
+                <div class="pinyin">Nǐ jiào shénme míngzi?</div>
+                <p onclick="playQuestionAudio(1)">1. 你叫什么名字？</p>
+                <div class="audio-controls">
+                    <button class="audio-btn" onclick="playQuestionAudio(1)">播放问题</button>
+                </div>
+                <div class="recording-controls">
+                    <button class="record-btn" onclick="toggleRecording(1)">开始录音</button>
+                    <button class="audio-btn" onclick="playAnswerAudio(1)">示范发音</button>
+                    <button class="audio-btn" onclick="playUserRecording(1)">播放我的录音</button>
+                    <span class="status" id="recordingStatus1"></span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="pinyin">Nǐ shì Zhōngguórén ma?</div>
+                <p onclick="playQuestionAudio(2)">2. 你是中国人吗？</p>
+                <div class="audio-controls">
+                    <button class="audio-btn" onclick="playQuestionAudio(2)">播放问题</button>
+                </div>
+                <div class="recording-controls">
+                    <button class="record-btn" onclick="toggleRecording(2)">开始录音</button>
+                    <button class="audio-btn" onclick="playAnswerAudio(2)">示范发音</button>
+                    <button class="audio-btn" onclick="playUserRecording(2)">播放我的录音</button>
+                    <span class="status" id="recordingStatus2"></span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="pinyin">Nǐ shì Měiguórén ma?</div>
+                <p onclick="playQuestionAudio(3)">3. 你是美国人吗？</p>
+                <div class="audio-controls">
+                    <button class="audio-btn" onclick="playQuestionAudio(3)">播放问题</button>
+                </div>
+                <div class="recording-controls">
+                    <button class="record-btn" onclick="toggleRecording(3)">开始录音</button>
+                    <button class="audio-btn" onclick="playAnswerAudio(3)">示范发音</button>
+                    <button class="audio-btn" onclick="playUserRecording(3)">播放我的录音</button>
+                    <span class="status" id="recordingStatus3"></span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="pinyin">Nǐ shì lǎoshī ma?</div>
+                <p onclick="playQuestionAudio(4)">4. 你是老师吗？</p>
+                <div class="audio-controls">
+                    <button class="audio-btn" onclick="playQuestionAudio(4)">播放问题</button>
+                </div>
+                <div class="recording-controls">
+                    <button class="record-btn" onclick="toggleRecording(4)">开始录音</button>
+                    <button class="audio-btn" onclick="playAnswerAudio(4)">示范发音</button>
+                    <button class="audio-btn" onclick="playUserRecording(4)">播放我的录音</button>
+                    <span class="status" id="recordingStatus4"></span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="pinyin">Nǐ shì xuéshēng ma?</div>
+                <p onclick="playQuestionAudio(5)">5. 你是学生吗？</p>
+                <div class="audio-controls">
+                    <button class="audio-btn" onclick="playQuestionAudio(5)">播放问题</button>
+                </div>
+                <div class="recording-controls">
+                    <button class="record-btn" onclick="toggleRecording(5)">开始录音</button>
+                    <button class="audio-btn" onclick="playAnswerAudio(5)">示范发音</button>
+                    <button class="audio-btn" onclick="playUserRecording(5)">播放我的录音</button>
+                    <span class="status" id="recordingStatus5"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 图片描述 -->
+        <div class="module">
+            <h2>二、图片描述</h2>
+            
+            <div class="drag-words">
+                <div class="drag-word" draggable="true" ondragstart="dragStart(event)" data-word="中国">中国</div>
+                <div class="drag-word" draggable="true" ondragstart="dragStart(event)" data-word="美国">美国</div>
+                <div class="drag-word" draggable="true" ondragstart="dragStart(event)" data-word="老师">老师</div>
+                <div class="drag-word" draggable="true" ondragstart="dragStart(event)" data-word="学生">学生</div>
+            </div>
+            
+            <div class="image-description-grid">
+                <div class="image-item">
+                    <img src="images/describe/kobe.png" alt="科比">
+                    <div class="pinyin">Tā jiào kēbǐ, tā shì ______ rén.</div>
+                    <div class="sentence" id="sentence1">
+                        他叫科比，他是 <div class="blank" ondragover="allowDrop(event)" ondrop="drop(event, 1, 1)"></div> 人。
+                    </div>
+                    <button class="check-btn" onclick="checkImageDescription(1)">检查答案</button>
+                    <div class="feedback" id="feedback1"></div>
+                </div>
+                
+                <div class="image-item">
+                    <img src="images/describe/yaoming.png" alt="姚明">
+                    <div class="pinyin">Tā jiào Yáo Míng, tā shì _______ rén.</div>
+                    <div class="sentence" id="sentence2">
+                        他叫姚明，他是 <div class="blank" ondragover="allowDrop(event)" ondrop="drop(event, 2, 1)"></div> 人。
+                    </div>
+                    <button class="check-btn" onclick="checkImageDescription(2)">检查答案</button>
+                    <div class="feedback" id="feedback2"></div>
+                </div>
+                
+                <div class="image-item">
+                    <img src="images/describe/chinesestudent.png" alt="中国学生">
+                    <div class="pinyin">Wǒ bù shì ______, wǒ shì xuéshēng, wǒ shì ______ rén.</div>
+                    <div class="sentence" id="sentence3">
+                        我不是 <div class="blank" ondragover="allowDrop(event)" ondrop="drop(event, 3, 1)"></div>，我是学生，我是 <div class="blank" ondragover="allowDrop(event)" ondrop="drop(event, 3, 2)"></div> 人。
+                    </div>
+                    <button class="check-btn" onclick="checkImageDescription(3)">检查答案</button>
+                    <div class="feedback" id="feedback3"></div>
+                </div>
+                
+                <div class="image-item">
+                    <img src="images/describe/americanteacher.png" alt="美国老师">
+                    <div class="pinyin">Wǒ shì _______, wǒ bù shì xuéshēng, wǒ shì ______ rén.</div>
+                    <div class="sentence" id="sentence4">
+                        我是 <div class="blank" ondragover="allowDrop(event)" ondrop="drop(event, 4, 1)"></div>，我不是学生，我是 <div class="blank" ondragover="allowDrop(event)" ondrop="drop(event, 4, 2)"></div> 人。
+                    </div>
+                    <button class="check-btn" onclick="checkImageDescription(4)">检查答案</button>
+                    <div class="feedback" id="feedback4"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 发音辨析 -->
+        <div class="module">
+            <h2>三、发音辨析</h2>
+            
+            <div class="pronunciation-grid">
+                <div class="pronunciation-item">
+                    <img src="images/pronounce/j.png" alt="声母j">
+                    <div class="initial" onclick="playPronunciationAudio('j')">j</div>
+                    <div class="phonetic">/tɕ/</div>
+                    <button class="audio-btn" onclick="playPronunciationAudio('j')">播放发音</button>
+                </div>
+                
+                <div class="pronunciation-item">
+                    <img src="images/pronounce/q.png" alt="声母q">
+                    <div class="initial" onclick="playPronunciationAudio('q')">q</div>
+                    <div class="phonetic">/tɕʰ/</div>
+                    <button class="audio-btn" onclick="playPronunciationAudio('q')">播放发音</button>
+                </div>
+                
+                <div class="pronunciation-item">
+                    <img src="images/pronounce/x.png" alt="声母x">
+                    <div class="initial" onclick="playPronunciationAudio('x')">x</div>
+                    <div class="phonetic">/ɕ/</div>
+                    <button class="audio-btn" onclick="playPronunciationAudio('x')">播放发音</button>
+                </div>
+                
+                <div class="pronunciation-item">
+                    <img src="images/pronounce/z.png" alt="声母z">
+                    <div class="initial" onclick="playPronunciationAudio('z')">z</div>
+                    <div class="phonetic">/ts/</div>
+                    <button class="audio-btn" onclick="playPronunciationAudio('z')">播放发音</button>
+                </div>
+                
+                <div class="pronunciation-item">
+                    <img src="images/pronounce/c.png" alt="声母c">
+                    <div class="initial" onclick="playPronunciationAudio('c')">c</div>
+                    <div class="phonetic">/tsʰ/</div>
+                    <button class="audio-btn" onclick="playPronunciationAudio('c')">播放发音</button>
+                </div>
+                
+                <div class="pronunciation-item">
+                    <img src="images/pronounce/s.png" alt="声母s">
+                    <div class="initial" onclick="playPronunciationAudio('s')">s</div>
+                    <div class="phonetic">/s/</div>
+                    <button class="audio-btn" onclick="playPronunciationAudio('s')">播放发音</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 汉字笔画 -->
+        <div class="module">
+            <h2>四、汉字笔画</h2>
+            
+            <div class="hanzi-grid">
+                <div class="hanzi-item" onclick="playHanziAnimation('月', 1)">
+                    <div class="hanzi-canvas" id="hanziCanvas1">
+                        <img src="gif/month.gif" alt="月字笔顺" id="hanziGif1">
+                    </div>
+                    <div class="hanzi-description">Significa luna (moon)</div>
+                </div>
+                
+                <div class="hanzi-item" onclick="playHanziAnimation('心', 2)">
+                    <div class="hanzi-canvas" id="hanziCanvas2">
+                        <img src="gif/heart.gif" alt="心字笔顺" id="hanziGif2">
+                    </div>
+                    <div class="hanzi-description">Significa corazón (heart)</div>
+                </div>
+                
+                <div class="hanzi-item" onclick="playHanziAnimation('人', 3)">
+                    <div class="hanzi-canvas" id="hanziCanvas3">
+                        <img src="gif/person.gif" alt="人字笔顺" id="hanziGif3">
+                    </div>
+                    <div class="hanzi-description">Significa una persona en pie (a person standing straight)</div>
+                </div>
+                
+                <div class="hanzi-item" onclick="playHanziAnimation('中', 4)">
+                    <div class="hanzi-canvas" id="hanziCanvas4">
+                        <img src="gif/center.gif" alt="中字笔顺" id="hanziGif4">
+                    </div>
+                    <div class="hanzi-description">Significa dirección, significa "medio" (middle)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <a href="index.html" class="btn" onclick="completeSection('practice')">完成练习，返回主页面</a>
+        </div>
+    </div>
+    
+    <script>
+        // 存储用户录音
+        const userRecordings = {};
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordingId = null;
+        
+        // 完成板块学习
+        function completeSection(sectionId) {
+            const progress = JSON.parse(localStorage.getItem('chineseLearningProgress') || '{}');
+            progress[sectionId] = true;
+            localStorage.setItem('chineseLearningProgress', JSON.stringify(progress));
+        }
+        
+        // 播放问题音频
+        function playQuestionAudio(id) {
+            try {
+                const audio = new Audio(`sounds/questions/question${id}.mp3`);
+                audio.play();
+            } catch (error) {
+                console.error('播放音频时出错:', error);
+            }
+        }
+        
+        // 播放答案音频
+        function playAnswerAudio(id) {
+            try {
+                const audio = new Audio(`sounds/answer/answer${id}.mp3`);
+                audio.play();
+            } catch (error) {
+                console.error('播放音频时出错:', error);
+            }
+        }
+        
+        // 播放用户录音
+        function playUserRecording(id) {
+            if (userRecordings[id]) {
+                try {
+                    const audio = new Audio(userRecordings[id]);
+                    audio.play();
+                } catch (error) {
+                    console.error('播放录音时出错:', error);
+                }
+            } else {
+                const status = document.getElementById(`recordingStatus${id}`);
+                if (status) {
+                    status.textContent = '还没有录音';
+                    setTimeout(() => {
+                        status.textContent = '';
+                    }, 2000);
+                }
+            }
+        }
+        
+        // 切换录音状态
+        function toggleRecording(id) {
+            const button = document.querySelector(`.record-btn:nth-child(${id * 3 - 2})`);
+            const status = document.getElementById(`recordingStatus${id}`);
+            
+            if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+                startRecording(id, button, status);
+            } else if (mediaRecorder.state === 'recording') {
+                stopRecording(button, status);
+            }
+        }
+        
+        // 开始录音
+        function startRecording(id, button, status) {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        mediaRecorder = new MediaRecorder(stream);
+                        recordingId = id;
+                        audioChunks = [];
+                        
+                        mediaRecorder.ondataavailable = function(e) {
+                            audioChunks.push(e.data);
+                        };
+                        
+                        mediaRecorder.onstop = function() {
+                            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                            const audioUrl = URL.createObjectURL(audioBlob);
+                            userRecordings[recordingId] = audioUrl;
+                            console.log('录音完成:', audioUrl);
+                        };
+                        
+                        mediaRecorder.start();
+                        button.classList.add('recording');
+                        button.textContent = '停止录音';
+                        status.textContent = '录音中...';
+                        
+                        // 30秒后自动停止录音
+                        setTimeout(() => {
+                            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                                stopRecording(button, status);
+                            }
+                        }, 30000);
+                    })
+                    .catch(error => {
+                        console.error('无法访问麦克风:', error);
+                        status.textContent = '无法访问麦克风';
+                    });
+            } else {
+                status.textContent = '浏览器不支持录音功能';
+            }
+        }
+        
+        // 停止录音
+        function stopRecording(button, status) {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                button.classList.remove('recording');
+                button.textContent = '开始录音';
+                status.textContent = '录音完成';
+                audioChunks = [];
+                recordingId = null;
+            }
+        }
+        
+        // 图片描述模块 - 拖拽功能
+        function dragStart(event) {
+            event.dataTransfer.setData('text/plain', event.target.dataset.word);
+        }
+        
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+        
+        function drop(event, sentenceId, blankIndex) {
+            event.preventDefault();
+            const word = event.dataTransfer.getData('text/plain');
+            const blank = event.target;
+            
+            // 清空空白处
+            blank.innerHTML = '';
+            
+            // 创建词语元素
+            const wordElement = document.createElement('span');
+            wordElement.textContent = word;
+            wordElement.style.backgroundColor = '#ff6b35';
+            wordElement.style.color = '#fff';
+            wordElement.style.padding = '4px 8px';
+            wordElement.style.borderRadius = '15px';
+            wordElement.style.fontSize = '14px';
+            
+            blank.appendChild(wordElement);
+        }
+        
+        // 检查图片描述答案
+        function checkImageDescription(id) {
+            const feedback = document.getElementById(`feedback${id}`);
+            let isCorrect = false;
+            
+            switch(id) {
+                case 1:
+                    // 他叫科比，他是美国人。
+                    const blank1 = document.querySelector('#sentence1 .blank span');
+                    isCorrect = blank1 && blank1.textContent === '美国';
+                    if (!isCorrect) {
+                        // 清除错误答案
+                        document.querySelectorAll('#sentence1 .blank').forEach(blank => {
+                            blank.innerHTML = '';
+                        });
+                    }
+                    break;
+                case 2:
+                    // 他叫姚明，他是中国人。
+                    const blank2 = document.querySelector('#sentence2 .blank span');
+                    isCorrect = blank2 && blank2.textContent === '中国';
+                    if (!isCorrect) {
+                        // 清除错误答案
+                        document.querySelectorAll('#sentence2 .blank').forEach(blank => {
+                            blank.innerHTML = '';
+                        });
+                    }
+                    break;
+                case 3:
+                    // 我不是老师，我是学生，我是中国人。
+                    const blanks3 = document.querySelectorAll('#sentence3 .blank span');
+                    isCorrect = blanks3.length === 2 && blanks3[0].textContent === '老师' && blanks3[1].textContent === '中国';
+                    if (!isCorrect) {
+                        // 清除错误答案
+                        document.querySelectorAll('#sentence3 .blank').forEach(blank => {
+                            blank.innerHTML = '';
+                        });
+                    }
+                    break;
+                case 4:
+                    // 我是老师，我不是学生，我是美国人。
+                    const blanks4 = document.querySelectorAll('#sentence4 .blank span');
+                    isCorrect = blanks4.length === 2 && blanks4[0].textContent === '老师' && blanks4[1].textContent === '美国';
+                    if (!isCorrect) {
+                        // 清除错误答案
+                        document.querySelectorAll('#sentence4 .blank').forEach(blank => {
+                            blank.innerHTML = '';
+                        });
+                    }
+                    break;
+            }
+            
+            if (isCorrect) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = '正确！';
+                playSuccessSound();
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = '不正确，请重新拖动答案！';
+                playFailureSound();
+            }
+        }
+        
+        // 播放发音音频
+        function playPronunciationAudio(initial) {
+            try {
+                const audio = new Audio(`sounds/pronounce/${initial}.mp3`);
+                audio.play();
+            } catch (error) {
+                console.error('播放音频时出错:', error);
+            }
+        }
+        
+        // 汉字笔顺数据
+        const hanziStrokes = {
+            '月': { count: 4, audio: 'word1.mp3' },
+            '心': { count: 4, audio: 'word2.mp3' },
+            '人': { count: 2, audio: 'word3.mp3' },
+            '中': { count: 3, audio: 'word4.mp3' }
+        };
+        
+        // 汉字笔顺动画 - 使用GIF动画
+        function playHanziAnimation(hanzi, id) {
+            const gif = document.getElementById(`hanziGif${id}`);
+            if (!gif) return;
+            
+            // 重新加载GIF以播放动画
+            const originalSrc = gif.src;
+            gif.src = '';
+            gif.src = originalSrc;
+            
+            // 播放汉字读音
+            playHanziAudio(hanzi);
+        }
+        
+        // 播放汉字音频
+        function playHanziAudio(hanzi) {
+            try {
+                const strokeData = hanziStrokes[hanzi];
+                if (strokeData) {
+                    const audio = new Audio(`sounds/words/${strokeData.audio}`);
+                    audio.play();
+                }
+            } catch (error) {
+                console.error('播放音频时出错:', error);
+            }
+        }
+        
+        // 播放成功音效
+        function playSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.3);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (error) {
+                console.error('播放音效时出错:', error);
+            }
+        }
+        
+        // 播放失败音效
+        function playFailureSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.5);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (error) {
+                console.error('播放音效时出错:', error);
+            }
+        }
+        
+        // 添加装饰元素
+        function addDecorations() {
+            const decorations = document.querySelector('.decorations');
+            
+            // 鲜花装饰
+            const flowers = [
+                { top: '10%', left: '5%', size: '60px' },
+                { top: '20%', right: '5%', size: '40px' },
+                { bottom: '10%', left: '8%', size: '50px' },
+                { bottom: '20%', right: '8%', size: '45px' }
+            ];
+            
+            flowers.forEach(flower => {
+                const div = document.createElement('div');
+                div.className = 'decoration flower';
+                div.style.top = flower.top;
+                div.style.left = flower.left;
+                div.style.right = flower.right;
+                div.style.bottom = flower.bottom;
+                div.style.width = flower.size;
+                div.style.height = flower.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="10" fill="#ff6b35"/>
+                        <circle cx="50" cy="20" r="15" fill="#ff8c69"/>
+                        <circle cx="80" cy="50" r="15" fill="#ff8c69"/>
+                        <circle cx="50" cy="80" r="15" fill="#ff8c69"/>
+                        <circle cx="20" cy="50" r="15" fill="#ff8c69"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+            
+            // 蝴蝶装饰
+            const butterflies = [
+                { top: '15%', left: '15%', size: '30px' },
+                { top: '25%', right: '15%', size: '25px' },
+                { bottom: '15%', left: '20%', size: '28px' },
+                { bottom: '25%', right: '20%', size: '22px' }
+            ];
+            
+            butterflies.forEach(butterfly => {
+                const div = document.createElement('div');
+                div.className = 'decoration butterfly';
+                div.style.top = butterfly.top;
+                div.style.left = butterfly.left;
+                div.style.right = butterfly.right;
+                div.style.bottom = butterfly.bottom;
+                div.style.width = butterfly.size;
+                div.style.height = butterfly.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 20 Q30 40 50 60 Q70 40 50 20" fill="#ff6b35"/>
+                        <path d="M50 20 Q30 30 20 50 Q30 70 50 60 Q70 70 80 50 Q70 30 50 20" fill="#ff8c69"/>
+                        <circle cx="50" cy="40" r="5" fill="#333"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+        }
+        
+        // 为移动设备添加触摸事件支持
+        function addTouchSupport() {
+            const dragWords = document.querySelectorAll('.drag-word');
+            const blanks = document.querySelectorAll('.blank');
+            
+            let touchStartX, touchStartY, touchEndX, touchEndY;
+            let isDragging = false;
+            let currentWord = null;
+            let startScrollTop = 0;
+            
+            dragWords.forEach(word => {
+                word.addEventListener('touchstart', function(e) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                    startScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    currentWord = this;
+                    this.style.opacity = '0.5';
+                    this.style.transform = 'scale(1.1)';
+                    isDragging = true;
+                });
+                
+                word.addEventListener('touchmove', function(e) {
+                    if (isDragging) {
+                        // 只在水平方向移动超过一定阈值时才阻止默认行为
+                        const deltaX = e.touches[0].clientX - touchStartX;
+                        const deltaY = e.touches[0].clientY - touchStartY;
+                        
+                        // 允许页面垂直滚动
+                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                            e.preventDefault();
+                        }
+                        
+                        touchEndX = e.touches[0].clientX;
+                        touchEndY = e.touches[0].clientY;
+                    }
+                });
+                
+                word.addEventListener('touchend', function(e) {
+                    if (isDragging) {
+                        this.style.opacity = '1';
+                        this.style.transform = 'scale(1)';
+                        
+                        // 计算触摸结束位置
+                        const touch = e.changedTouches[0];
+                        const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
+                        
+                        // 检查是否拖放到了空白处
+                        const blank = targetElement ? targetElement.closest('.blank') : null;
+                        if (blank) {
+                            blank.innerHTML = `<span>${this.getAttribute('data-word')}</span>`;
+                        }
+                        
+                        isDragging = false;
+                        currentWord = null;
+                    }
+                });
+            });
+        }
+        
+        // 页面加载完成后执行
+        window.addEventListener('load', function() {
+            addDecorations();
+            addTouchSupport();
+        });
+    </script>
+</body>
+</html>

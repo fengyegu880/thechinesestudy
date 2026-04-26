@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课文朗读 - 你叫什么名字</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff6b35;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .text-container {
+            background-color: #fff8f0;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .text-content {
+            margin-bottom: 30px;
+        }
+        
+        .dialogue {
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            border-left: 5px solid #ff6b35;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .dialogue p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .dialogue .speaker {
+            font-weight: bold;
+            color: #ff6b35;
+            margin-right: 10px;
+        }
+        
+        .dialogue .chinese {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .dialogue .pinyin {
+            color: #666;
+            font-style: italic;
+            margin-left: 20px;
+        }
+        
+        .dialogue .english {
+            color: #888;
+            margin-left: 20px;
+            font-style: italic;
+        }
+        
+        .vocabulary-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .vocabulary-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(255, 107, 53, 0.15);
+        }
+        
+        .word-with-audio {
+            color: #ff6b35;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            transition: all 0.3s ease;
+        }
+        
+        .word-with-audio:hover {
+            color: #e55a2b;
+            transform: scale(1.05);
+        }
+        
+        .text-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px dashed #ddd;
+        }
+        
+        .text-section:last-child {
+            border-bottom: none;
+        }
+        
+        .vocabulary-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .vocabulary-box h3 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        
+        .vocabulary-box p {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        
+        .audio-btn {
+            background-color: #ff6b35;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            margin-left: 10px;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+        }
+        
+        .audio-btn:hover {
+            background-color: #e55a2b;
+            transform: scale(1.1);
+        }
+        
+        .audio-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #fff;
+        }
+        
+        .word-with-audio {
+            color: #ff6b35;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+        
+        .word-with-audio:hover {
+            color: #e55a2b;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #ff6b35;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: #e55a2b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .decoration {
+            position: absolute;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .text-container {
+                padding: 20px;
+            }
+            
+            .dialogue {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorations">
+        <!-- 装饰元素将通过JavaScript动态添加 -->
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>课文朗读</h1>
+            <p style="color: #666;">Text Reading - 课文朗读</p>
+        </header>
+        
+        <div class="text-container">
+            <div class="text-content">
+                <!-- Text 1 -->
+                <div class="text-section">
+                    <h2 style="color: #ff6b35; margin-bottom: 15px;">Text 1 在学校 (En la escuela)</h2>
+                    <div class="dialogue">
+                        <p><span class="speaker">A:</span> <span class="chinese">你叫什么名字？</span> <button class="audio-btn" onclick="playAudio('text1-a')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></button></p>
+                        <p class="pinyin">Nǐ jiào shén me míng zì?</p>
+                        <p class="english">¿Cómo te llamas?</p>
+                        <br>
+                        <p><span class="speaker">B:</span> <span class="chinese">我叫李月。</span> <button class="audio-btn" onclick="playAudio('text1-b')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></button></p>
+                        <p class="pinyin">Wǒ jiào Lǐ Yuè.</p>
+                        <p class="english">Me llamo Li Yue.</p>
+                    </div>
+                    <div class="vocabulary-box">
+                        <h3>Nuevas palabras</h3>
+                        <p>1. <span class="word-with-audio" onclick="playAudio('text1-word1')">叫 (jiào)</span> v. llamar</p>
+                        <p>2. <span class="word-with-audio" onclick="playAudio('text1-word2')">什么 (shén me)</span> pron. qué</p>
+                        <p>3. <span class="word-with-audio" onclick="playAudio('text1-word3')">名字 (míng zì)</span> n. nombre</p>
+                        <p>4. <span class="word-with-audio" onclick="playAudio('text1-word4')">我 (wǒ)</span> pron. yo</p>
+                        <h3>Sustantivos propios</h3>
+                        <p><span class="word-with-audio" onclick="playAudio('text1-proper1')">李月 (Lǐ Yuè)</span> Li Yue</p>
+                    </div>
+                </div>
+                
+                <!-- Text 2 -->
+                <div class="text-section">
+                    <h2 style="color: #ff6b35; margin-bottom: 15px;">Text 2 在教室 (En el aula)</h2>
+                    <div class="dialogue">
+                        <p><span class="speaker">A:</span> <span class="chinese">你是老师吗？</span> <button class="audio-btn" onclick="playAudio('text2-a')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></button></p>
+                        <p class="pinyin">Nǐ shì lǎo shī ma?</p>
+                        <p class="english">¿Eres profesor?</p>
+                        <br>
+                        <p><span class="speaker">B:</span> <span class="chinese">我不是老师，我是学生。</span> <button class="audio-btn" onclick="playAudio('text2-b')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></button></p>
+                        <p class="pinyin">Wǒ bú shì lǎo shī, wǒ shì xué shēng.</p>
+                        <p class="english">No, no soy profesor, soy estudiante.</p>
+                    </div>
+                    <div class="vocabulary-box">
+                        <h3>Nuevas palabras</h3>
+                        <p>5. <span class="word-with-audio" onclick="playAudio('text2-word5')">是 (shì)</span> v. ser</p>
+                        <p>6. <span class="word-with-audio" onclick="playAudio('text2-word6')">老师 (lǎo shī)</span> n. profesor</p>
+                        <p>7. <span class="word-with-audio" onclick="playAudio('text2-word7')">吗 (ma)</span> part. partícula interrogativa</p>
+                        <p>8. <span class="word-with-audio" onclick="playAudio('text2-word8')">学生 (xué shēng)</span> n. estudiante</p>
+                    </div>
+                </div>
+                
+                <!-- Text 3 -->
+                <div class="text-section">
+                    <h2 style="color: #ff6b35; margin-bottom: 15px;">Text 3 在学校 (En la escuela)</h2>
+                    <div class="dialogue">
+                        <p><span class="speaker">A:</span> <span class="chinese">你是中国人吗？</span> <button class="audio-btn" onclick="playAudio('text3-a')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></button></p>
+                        <p class="pinyin">Nǐ shì zhōng guó rén ma?</p>
+                        <p class="english">¿Eres chino?</p>
+                        <br>
+                        <p><span class="speaker">B:</span> <span class="chinese">我不是中国人，我是美国人。</span> <button class="audio-btn" onclick="playAudio('text3-b')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></button></p>
+                        <p class="pinyin">Wǒ bú shì zhōng guó rén, wǒ shì měi guó rén.</p>
+                        <p class="english">No, no soy chino, soy estadounidense.</p>
+                    </div>
+                    <div class="vocabulary-box">
+                        <h3>Nuevas palabras</h3>
+                        <p>9. <span class="word-with-audio" onclick="playAudio('text3-word9')">人 (rén)</span> n. persona</p>
+                        <h3>Sustantivos propios</h3>
+                        <p><span class="word-with-audio" onclick="playAudio('text3-proper2')">中国 (Zhōng guó)</span> China</p>
+                        <p><span class="word-with-audio" onclick="playAudio('text3-proper3')">美国 (Měi guó)</span> Estados Unidos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <a href="index.html" class="btn" onclick="completeSection('reading')">完成朗读，返回主页面</a>
+        </div>
+    </div>
+    
+    <script>
+        // 音频播放函数
+        function playAudio(audioFile) {
+            try {
+                // 根据不同的音频文件选择不同的路径
+                let audioPath;
+                switch(audioFile) {
+                    // Text 1 对话
+                    case 'text1-a':
+                        audioPath = 'sounds/text sounds/text1/text1 a.mp3';
+                        break;
+                    case 'text1-b':
+                        audioPath = 'sounds/text sounds/text1/text1 b.mp3';
+                        break;
+                    // Text 1 词汇
+                    case 'text1-word1':
+                        audioPath = 'sounds/text words sounds/text1/text1 word1.mp3';
+                        break;
+                    case 'text1-word2':
+                        audioPath = 'sounds/text words sounds/text1/text1 word2.mp3';
+                        break;
+                    case 'text1-word3':
+                        audioPath = 'sounds/text words sounds/text1/text1 word3.mp3';
+                        break;
+                    case 'text1-word4':
+                        audioPath = 'sounds/text words sounds/text1/text1 word4.mp3';
+                        break;
+                    // Text 1 专有名词
+                    case 'text1-proper1':
+                        audioPath = 'sounds/text proper nouns sounds/text1/text1 proper nouns1.mp3';
+                        break;
+                    // Text 2 对话
+                    case 'text2-a':
+                        audioPath = 'sounds/text sounds/text2/text2 a.mp3';
+                        break;
+                    case 'text2-b':
+                        audioPath = 'sounds/text sounds/text2/text2 b.mp3';
+                        break;
+                    // Text 2 词汇
+                    case 'text2-word5':
+                        audioPath = 'sounds/text words sounds/text2/text2 word5.mp3';
+                        break;
+                    case 'text2-word6':
+                        audioPath = 'sounds/text words sounds/text2/text2 word6.mp3';
+                        break;
+                    case 'text2-word7':
+                        audioPath = 'sounds/text words sounds/text2/text2 word7.mp3';
+                        break;
+                    case 'text2-word8':
+                        audioPath = 'sounds/text words sounds/text2/text2 word8.mp3';
+                        break;
+                    // Text 3 对话
+                    case 'text3-a':
+                        audioPath = 'sounds/text sounds/text3/text3 a.mp3';
+                        break;
+                    case 'text3-b':
+                        audioPath = 'sounds/text sounds/text3/text3 b.mp3';
+                        break;
+                    // Text 3 词汇
+                    case 'text3-word9':
+                        audioPath = 'sounds/text words sounds/text3/text3 word9.mp3';
+                        break;
+                    // Text 3 专有名词
+                    case 'text3-proper2':
+                        audioPath = 'sounds/text proper nouns sounds/text3/text3 proper nouns2.mp3';
+                        break;
+                    case 'text3-proper3':
+                        audioPath = 'sounds/text proper nouns sounds/text3/text3 proper nouns3.mp3';
+                        break;
+                    default:
+                        audioPath = 'sounds/text sounds/text1/text1 a.mp3';
+                }
+                
+                // 创建并播放音频
+                const audio = new Audio(audioPath);
+                audio.play();
+            } catch (error) {
+                console.error('播放音频时出错:', error);
+                alert('音频播放失败，请检查文件路径是否正确。');
+            }
+        }
+        
+        // 完成板块学习
+        function completeSection(sectionId) {
+            const progress = JSON.parse(localStorage.getItem('chineseLearningProgress') || '{}');
+            progress[sectionId] = true;
+            localStorage.setItem('chineseLearningProgress', JSON.stringify(progress));
+        }
+        
+        // 添加装饰元素
+        function addDecorations() {
+            const decorations = document.querySelector('.decorations');
+            
+            // 鲜花装饰
+            const flowers = [
+                { top: '10%', left: '5%', size: '60px' },
+                { top: '20%', right: '5%', size: '40px' },
+                { bottom: '10%', left: '8%', size: '50px' },
+                { bottom: '20%', right: '8%', size: '45px' }
+            ];
+            
+            flowers.forEach(flower => {
+                const div = document.createElement('div');
+                div.className = 'decoration flower';
+                div.style.top = flower.top;
+                div.style.left = flower.left;
+                div.style.right = flower.right;
+                div.style.bottom = flower.bottom;
+                div.style.width = flower.size;
+                div.style.height = flower.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="10" fill="#ff6b35"/>
+                        <circle cx="50" cy="20" r="15" fill="#ff8c69"/>
+                        <circle cx="80" cy="50" r="15" fill="#ff8c69"/>
+                        <circle cx="50" cy="80" r="15" fill="#ff8c69"/>
+                        <circle cx="20" cy="50" r="15" fill="#ff8c69"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+            
+            // 蝴蝶装饰
+            const butterflies = [
+                { top: '15%', left: '15%', size: '30px' },
+                { top: '25%', right: '15%', size: '25px' },
+                { bottom: '15%', left: '20%', size: '28px' },
+                { bottom: '25%', right: '20%', size: '22px' }
+            ];
+            
+            butterflies.forEach(butterfly => {
+                const div = document.createElement('div');
+                div.className = 'decoration butterfly';
+                div.style.top = butterfly.top;
+                div.style.left = butterfly.left;
+                div.style.right = butterfly.right;
+                div.style.bottom = butterfly.bottom;
+                div.style.width = butterfly.size;
+                div.style.height = butterfly.size;
+                div.innerHTML = `
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 20 Q30 40 50 60 Q70 40 50 20" fill="#ff6b35"/>
+                        <path d="M50 20 Q30 30 20 50 Q30 70 50 60 Q70 70 80 50 Q70 30 50 20" fill="#ff8c69"/>
+                        <circle cx="50" cy="40" r="5" fill="#333"/>
+                    </svg>
+                `;
+                decorations.appendChild(div);
+            });
+        }
+        
+        // 页面加载完成后执行
+        window.addEventListener('load', function() {
+            addDecorations();
+        });
+    </script>
+</body>
+</html>
